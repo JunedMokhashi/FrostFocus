@@ -3,7 +3,7 @@
 A small focus timer for Android with a snowy glass look.
 
 **V1**
-- Presets: Focus 25 / Break 5 / Long break 15
+- Presets: Focus (custom length, default 25) / Break 5 / Long break 15
 - Keeps running with the screen locked (foreground service with a live countdown notification)
 - Choose how a finished session tells you: notification only, notification + vibration, or notification + vibration + sound
 - Counts today's completed focus sessions

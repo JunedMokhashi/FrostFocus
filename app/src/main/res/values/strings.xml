@@ -4,6 +4,10 @@
     <string name="mode_focus">Focus 25</string>
     <string name="mode_break">Break 5</string>
     <string name="mode_long">Long 15</string>
+    <string name="length_title">Focus length</string>
+    <string name="length_hint">Tap − / + to step by 5, or tap the time to type any length (1–180 min)</string>
+    <string name="minus">−</string>
+    <string name="plus">+</string>
     <string name="start">Start</string>
     <string name="reset">Reset</string>
     <string name="alert_title">When a session ends</string>

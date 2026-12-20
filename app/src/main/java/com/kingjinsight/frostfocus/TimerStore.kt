@@ -9,7 +9,10 @@ import java.util.Locale
 /** The three presets. Index is stored in prefs. */
 object Modes {
     val names = arrayOf("Focus", "Break", "Long break")
-    private val minutes = intArrayOf(25, 5, 15)
+    const val DEFAULT_FOCUS_MIN = 25
+    const val MIN_FOCUS = 1
+    const val MAX_FOCUS = 180
+    private val minutes = intArrayOf(DEFAULT_FOCUS_MIN, 5, 15)
     fun durationMs(mode: Int): Long = minutes[mode] * 60_000L
 }
 
@@ -30,6 +33,14 @@ class TimerStore(context: Context) {
     private val p = context.applicationContext
         .getSharedPreferences("frostfocus", Context.MODE_PRIVATE)
 
+    /** User-chosen focus length in minutes (Break and Long break stay fixed). */
+    var focusMinutes: Int
+        get() = p.getInt("focusMin", Modes.DEFAULT_FOCUS_MIN).coerceIn(Modes.MIN_FOCUS, Modes.MAX_FOCUS)
+        set(v) = p.edit().putInt("focusMin", v.coerceIn(Modes.MIN_FOCUS, Modes.MAX_FOCUS)).apply()
+
+    fun durationMs(mode: Int): Long =
+        if (mode == 0) focusMinutes * 60_000L else Modes.durationMs(mode)
+
     var mode: Int
         get() = p.getInt("mode", 0)
         set(v) = p.edit().putInt("mode", v).apply()
@@ -46,7 +57,7 @@ class TimerStore(context: Context) {
 
     /** Time left while paused. */
     var pausedLeftMs: Long
-        get() = p.getLong("pausedLeft", Modes.durationMs(mode))
+        get() = p.getLong("pausedLeft", durationMs(mode))
         set(v) = p.edit().putLong("pausedLeft", v).apply()
 
     var alertStyle: Int
@@ -54,12 +65,12 @@ class TimerStore(context: Context) {
         set(v) = p.edit().putInt("alertStyle", v).apply()
 
     fun leftMs(): Long = when (state) {
-        RunState.IDLE -> Modes.durationMs(mode)
+        RunState.IDLE -> durationMs(mode)
         RunState.PAUSED -> pausedLeftMs
         RunState.RUNNING -> {
             val left = endAt - SystemClock.elapsedRealtime()
             // After a reboot elapsedRealtime restarts, so a stale endAt looks too far away.
-            if (left > Modes.durationMs(mode)) Modes.durationMs(mode) else left.coerceAtLeast(0L)
+            if (left > durationMs(mode)) durationMs(mode) else left.coerceAtLeast(0L)
         }
     }
 

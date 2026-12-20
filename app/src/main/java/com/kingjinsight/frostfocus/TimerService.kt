@@ -53,7 +53,7 @@ class TimerService : Service() {
         val left = when (store.state) {
             RunState.RUNNING -> store.leftMs()
             RunState.PAUSED -> store.pausedLeftMs
-            RunState.IDLE -> Modes.durationMs(store.mode)
+            RunState.IDLE -> store.durationMs(store.mode)
         }
         store.endAt = SystemClock.elapsedRealtime() + left
         store.state = RunState.RUNNING

@@ -111,6 +111,71 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:text="@string/length_title"
+                    android:textColor="@color/ice_dim"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/lengthMinus"
+                        android:layout_width="56dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/chip_bg"
+                        android:gravity="center"
+                        android:text="@string/minus"
+                        android:textColor="@color/ice_text"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:id="@+id/lengthValue"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/chip_bg"
+                        android:gravity="center"
+                        android:textColor="@color/ice_text"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/lengthPlus"
+                        android:layout_width="56dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/chip_bg"
+                        android:gravity="center"
+                        android:text="@string/plus"
+                        android:textColor="@color/ice_text"
+                        android:textSize="22sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/length_hint"
+                    android:textColor="@color/ice_dim"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/glass_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="@string/alert_title"
                     android:textColor="@color/ice_dim"
                     android:textSize="13sp" />

@@ -8,6 +8,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.InputType
+import android.app.AlertDialog
+import android.widget.EditText
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -20,6 +23,9 @@ class MainActivity : Activity() {
     private lateinit var alertDesc: TextView
     private lateinit var modeChips: List<TextView>
     private lateinit var alertChips: List<TextView>
+    private lateinit var lengthValue: TextView
+    private lateinit var lengthMinus: TextView
+    private lateinit var lengthPlus: TextView
 
     private val handler = Handler(Looper.getMainLooper())
     private val poll = object : Runnable {
@@ -47,6 +53,13 @@ class MainActivity : Activity() {
         alertDesc = findViewById(R.id.alertDesc)
         modeChips = listOf(R.id.chipFocus, R.id.chipBreak, R.id.chipLong).map { findViewById<TextView>(it) }
         alertChips = listOf(R.id.chipNotify, R.id.chipVibrate, R.id.chipSound).map { findViewById<TextView>(it) }
+
+        lengthValue = findViewById(R.id.lengthValue)
+        lengthMinus = findViewById(R.id.lengthMinus)
+        lengthPlus = findViewById(R.id.lengthPlus)
+        lengthMinus.setOnClickListener { changeLength(-5) }
+        lengthPlus.setOnClickListener { changeLength(+5) }
+        lengthValue.setOnClickListener { askExactLength() }
 
         modeChips.forEachIndexed { i, chip ->
             chip.setOnClickListener {
@@ -92,6 +105,40 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
+    /** Focus length can only change while the timer is idle. */
+    private fun changeLength(delta: Int) {
+        if (store.state != RunState.IDLE) return
+        val cur = store.focusMinutes
+        // Step to the next multiple of 5 so 25 -> 30, 27 -> 30 / 25.
+        val next = if (delta > 0) (cur / 5 + 1) * 5 else ((cur - 1) / 5) * 5
+        store.focusMinutes = next
+        store.mode = 0
+        render()
+    }
+
+    private fun askExactLength() {
+        if (store.state != RunState.IDLE) return
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(store.focusMinutes.toString())
+            setSelection(text.length)
+            hint = "Minutes (${Modes.MIN_FOCUS}-${Modes.MAX_FOCUS})"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Focus length (minutes)")
+            .setView(input)
+            .setPositiveButton("Set") { _, _ ->
+                val v = input.text.toString().toIntOrNull()
+                if (v != null) {
+                    store.focusMinutes = v
+                    store.mode = 0
+                    render()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun serviceIntent(action: String) =
         Intent(this, TimerService::class.java).setAction(action)
 
@@ -99,7 +146,7 @@ class MainActivity : Activity() {
         // If the service died mid-session, don't leave the screen stuck on "running".
         if (store.state == RunState.RUNNING && store.overdueMs() > 3000) store.state = RunState.IDLE
 
-        ring.update(store.leftMs(), Modes.durationMs(store.mode), Modes.names[store.mode])
+        ring.update(store.leftMs(), store.durationMs(store.mode), Modes.names[store.mode])
 
         btnStart.text = when (store.state) {
             RunState.RUNNING -> "Pause"
@@ -107,6 +154,9 @@ class MainActivity : Activity() {
             RunState.IDLE -> "Start"
         }
         val idle = store.state == RunState.IDLE
+        modeChips[0].text = "Focus ${store.focusMinutes}"
+        lengthValue.text = "${store.focusMinutes} min"
+        listOf(lengthMinus, lengthPlus, lengthValue).forEach { it.alpha = if (idle) 1f else 0.4f }
         btnReset.alpha = if (idle) 0.4f else 1f
         modeChips.forEachIndexed { i, chip ->
             chip.isSelected = i == store.mode

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#0B1B3A</color>
+    <color name="ic_bg">#0F2A55</color>
+    <color name="ice_text">#EAF6FF</color>
+    <color name="ice_dim">#9FC4E6</color>
+    <color name="ice_dark">#0B2447</color>
+</resources>

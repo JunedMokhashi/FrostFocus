@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FrostFocus</string>
+    <string name="mode_focus">Focus 25</string>
+    <string name="mode_break">Break 5</string>
+    <string name="mode_long">Long 15</string>
+    <string name="start">Start</string>
+    <string name="reset">Reset</string>
+    <string name="alert_title">When a session ends</string>
+    <string name="alert_notify">Notify</string>
+    <string name="alert_vibrate">Vibrate</string>
+    <string name="alert_sound">Sound</string>
+</resources>
